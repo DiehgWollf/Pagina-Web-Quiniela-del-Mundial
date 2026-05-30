@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Quiniela del Mundial - Bracket Profesional</title>
+    
+    <!-- Biblioteca HTML2PDF para exportar la quiniela directamente a PDF -->
+    <script src="[https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js](https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js)"></script>
+    
+    <!-- 🔌 VINCULACIÓN DEL CSS: Conectamos nuestro archivo de estilos manuales -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Encabezado Principal de Controles -->
+    <header class="header-main">
+        <h1 class="header-title">🏆 QUINIELA DEL <span>MUNDIAL</span> 🏆</h1>
+        <p class="header-subtitle">
+            Crea tu quiniela de forma simétrica e intuitiva. Completa los partidos o simula todo el campeonato de manera instantánea.
+        </p>
+        
+        <!-- Botonera de Control -->
+        <div class="button-group">
+            <button onclick="simularMundialAleatorio()" class="btn btn-lime">
+                🎲 Simular Torneo
+            </button>
+            <button onclick="exportarAPDF()" class="btn btn-green">
+                💾 Guardar como PDF
+            </button>
+            <button onclick="limpiarTodo()" class="btn btn-outline">
+                🔄 Reiniciar
+            </button>
+        </div>
+
+        <!-- Pestañas de Navegación -->
+        <div class="tabs-nav">
+            <button id="btn-tab-grupos" onclick="cambiarPestana('grupos')" class="tab-btn active">
+                📋 Fase de Grupos
+            </button>
+            <button id="btn-tab-eliminatorias" onclick="cambiarPestana('eliminatorias')" class="tab-btn">
+                🏆 Llaves Finales (Bracket)
+            </button>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal (Capturado por el generador de PDF) -->
+    <main id="quiniela-pdf-area" class="main-container">
+        
+        <!-- Encabezado exclusivo para cuando se imprima el PDF -->
+        <div class="print-header">
+            <h2 style="font-size: 1.875rem; font-weight: bold; color: #C2F13B; margin-bottom: 0.25rem;">Resultados de mi Quiniela</h2>
+            <p style="color: #94a3b8; font-size: 0.875rem;">Fase de Grupos y Eliminatorias del Mundial</p>
+        </div>
+
+        <!-- SECCIÓN 1: FASE DE GRUPOS -->
+        <div id="section-grupos" class="tab-content active">
+            <div class="groups-grid" id="grupos-container">
+                <!-- Se genera dinámicamente mediante JS -->
+            </div>
+        </div>
+
+        <!-- SECCIÓN 2: FASE DE ELIMINACIÓN DIRECTA (BRACKET SIMÉTRICO) -->
+        <div id="section-eliminatorias" class="tab-content">
+            <div class="bracket-title">
+                <h2 class="bracket-heading">Fase de Eliminación Directa</h2>
+                <p class="bracket-subheading">Los clasificados avanzan al centro automáticamente al rellenar los marcadores.</p>
+            </div>
+
+            <!-- Scroll horizontal para ver la distribución simétrica en pantallas táctiles y PCs -->
+            <div class="bracket-scroll-container">
+                <div class="bracket-wrapper">
+                    
+                    <!-- ================= LADO IZQUIERDO ================= -->
+                    <!-- Ronda de 32 (8 Partidos - Ala Izquierda) -->
+                    <div class="bracket-phase-column">
+                        <span class="phase-header-label header-left-accent">ROUND OF 32</span>
+                        <div id="bracket-l-r32" style="display:contents;"></div>
+                    </div>
+
+                    <!-- Octavos de Final (4 Partidos - Ala Izquierda) -->
+                    <div class="bracket-phase-column">
+                        <span class="phase-header-label">OCTAVOS (R16)</span>
+                        <div id="bracket-l-r16" style="display:contents;"></div>
+                    </div>
+
+                    <!-- Cuartos de Final (2 Partidos - Ala Izquierda) -->
+                    <div class="bracket-phase-column">
+                        <span class="phase-header-label">CUARTOS (QF)</span>
+                        <div id="bracket-l-qf" style="display:contents;"></div>
+                    </div>
+
+                    <!-- Semifinal (1 Partido - Ala Izquierda) -->
+                    <div class="bracket-phase-column">
+                        <span class="phase-header-label">SEMIS (SF)</span>
+                        <div id="bracket-l-sf" style="display:contents;"></div>
+                    </div>
+
+                    <!-- ================= CENTRO: FINAL Y CAMPEÓN ================= -->
+                    <div class="bracket-center-column">
+                        <span class="phase-header-label" style="color: var(--color-lime); font-size: 0.8rem; border-bottom-color: var(--color-lime);">FINAL</span>
+                        
+                        <!-- Tarjeta de la Final -->
+                        <div id="bracket-final-match" class="final-match-box"></div>
+
+                        <!-- Tarjeta del Ganador / Campeón -->
+                        <div class="champion-card">
+                            <span class="champion-crown">👑</span>
+                            <h4 class="champion-label">Campeón Oficial</h4>
+                            <div id="campeon-display" class="champion-name">¿Quién ganará?</div>
+                        </div>
+                    </div>
+
+                    <!-- ================= LADO DERECHO ================= -->
+                    <!-- Semifinal (1 Partido - Ala Derecha) -->
+                    <div class="bracket-phase-column">
+                        <span class="phase-header-label">SEMIS (SF)</span>
+                        <div id="bracket-r-sf" style="display:contents;"></div>
+                    </div>
+
+                    <!-- Cuartos de Final (2 Partidos - Ala Derecha) -->
+                    <div class="bracket-phase-column">
+                        <span class="phase-header-label">CUARTOS (QF)</span>
+                        <div id="bracket-r-qf" style="display:contents;"></div>
+                    </div>
+
+                    <!-- Octavos de Final (4 Partidos - Ala Derecha) -->
+                    <div class="bracket-phase-column">
+                        <span class="phase-header-label">OCTAVOS (R16)</span>
+                        <div id="bracket-r-r16" style="display:contents;"></div>
+                    </div>
+
+                    <!-- Ronda de 32 (8 Partidos - Ala Derecha) -->
+                    <div class="bracket-phase-column">
+                        <span class="phase-header-label header-right-accent">ROUND OF 32</span>
+                        <div id="bracket-r-r32" style="display:contents;"></div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Pie de página visible en el PDF -->
+        <footer class="footer-text">
+            Quiniela Mundialista Interactiva de 48 Equipos - Lógica de Simulación de Llaves Simétricas.
+        </footer>
+    </main>
+
+    <!-- Notificación emergente flotante en pantalla -->
+    <div id="notificacion" class="notif-toast">
+        <span id="notif-symbol">✅</span> <span id="notificacion-texto">¡Quiniela guardada!</span>
+    </div>
+
+    <!-- 🔌 VINCULACIÓN DEL JAVASCRIPT: Cargamos el cerebro funcional al final de la página -->
+    <script src="script.js"></script>
+</body>
+</html>
